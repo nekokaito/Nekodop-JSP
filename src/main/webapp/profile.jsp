@@ -522,7 +522,11 @@ try (Connection conn = DBConnection.getConnection();
                     <h2>Favorite Cats</h2>
                     <div class="card-container profile-cat-grid">
                     <% if (favoriteCats.isEmpty()) { %>
-                        <p>You have not favorited any cats yet.</p>
+                    <div class="no-cats">
+                                <img src="images/No_Cats.png" alt="No Cats Found" />
+                                <p>You have not favorited any cats yet.</p>
+                            </div>
+                      
                     <% } else { for (Map<String, String> cat : favoriteCats) { %>
                         <div class="card cat-card-link profile-cat-card">
                             <a class="cat-card-main" href="cat-details.jsp?id=<%= cat.get("id") %>">
@@ -546,7 +550,11 @@ try (Connection conn = DBConnection.getConnection();
                     <h2>Adopted Cats</h2>
                     <div class="card-container profile-cat-grid">
                     <% if (adoptedCats.isEmpty()) { %>
-                        <p>You have not adopted any cats yet.</p>
+                      <div class="no-cats">
+                                <img src="images/No_Cats.png" alt="No Cats Found" />
+                                <p>You have not adopted any cats yet.</p>
+                            </div>
+                        
                     <% } else { for (Map<String, String> cat : adoptedCats) { %>
                         <div class="card cat-card-link profile-cat-card">
                             <a class="cat-card-main" href="cat-details.jsp?id=<%= cat.get("id") %>">

@@ -96,7 +96,7 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
-    // Shows the message inside its error element; falls back to a toast if the element doesn't exist
+    //  error element
     function showFieldError(errorId, message) {
         const el = getEl(errorId);
         if (el) {
@@ -145,9 +145,7 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     }
 
-    //INITIAL TOAST
-   
-    showToast('Make sure phone number has WhatsApp', 'info');
+ 
 
     // SECTION SWITCHING (Post / My Cats)
 
