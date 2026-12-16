@@ -69,8 +69,6 @@ document.addEventListener('DOMContentLoaded', function () {
     if (!container) return;
 
     if (catList.length > 0) {
-      container.style.height = "auto";
-
       var catCards = [];
       for (var i = 0; i < catList.length; i++) {
         var cat = catList[i];
@@ -101,7 +99,6 @@ document.addEventListener('DOMContentLoaded', function () {
       container.innerHTML = catCards.join("");
 
     } else {
-      container.style.height = "100vh";
       container.innerHTML = "<div class='no-cats'>" +
                             "<img src='images/No_Cats.png' alt='No Cats Found' />" +
                             "<p>No Cat Posts Found.</p>" +
