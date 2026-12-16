@@ -594,7 +594,7 @@ try (Connection conn = DBConnection.getConnection();
     <script src="scripts/main.js"></script>
     <script src="scripts/toast.js"></script>
     <script src="https://kit.fontawesome.com/ef66a13064.js" crossorigin="anonymous"></script>
-    <script src="scripts/profile.js"></script>
+    <script src="scripts/profile.js?v=2"></script>
     <script src="scripts/user-nav.js"></script>
 </body>
 </html>

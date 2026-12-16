@@ -423,8 +423,8 @@ document.addEventListener('DOMContentLoaded', function () {
         try {
             const res = await fetch('delete-cat.jsp', {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-                body: 'id=' + encodeURIComponent(catId)
+                headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                body: new URLSearchParams({ id: catId, ownPost: 'true' })
             });
             const data = await res.json();
 

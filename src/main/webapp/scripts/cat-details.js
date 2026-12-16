@@ -71,19 +71,20 @@ document.addEventListener("DOMContentLoaded", function () {
     var image = escapeHtml(cat.image || "images/No_Cats.png");
     var video = escapeHtml(cat.video || "");
     var videoThumbnail = escapeHtml(getVideoThumbnailUrl(cat.video || "") || cat.image || "images/No_Cats.png");
+    var statusBadge = isAdmin
+      ? "<strong class='approval-status status-" + escapeHtml(status) + "'>" +
+        escapeHtml(getApprovalLabel(status)) + "</strong>"
+      : "";
     var adminActions = isAdmin
-      ? "<div class='approval-controls' aria-label='Admin post approval controls'>" +
-        "<p>Post status: <strong class='approval-status status-" +
-        status +
-        "'>" +
-        escapeHtml(getApprovalLabel(status)) +
-        "</strong></p>" +
+      ? "<div class='approval-controls' aria-label='Admin post actions'>" +
         "<button type='button' class='approve-button' data-status='1' " +
         (status === "1" ? "disabled" : "") +
         ">Accept</button>" +
         "<button type='button' class='reject-button' data-status='2' " +
         (status === "2" ? "disabled" : "") +
         ">Reject</button>" +
+        "<button type='button' class='delete-button'>" +
+        "<i class='fa-solid fa-trash' aria-hidden='true'></i> Delete</button>" +
         "</div>"
       : "";
 
@@ -106,20 +107,21 @@ document.addEventListener("DOMContentLoaded", function () {
     var contactButtons = "";
     if (showContactButtons) {
       contactButtons =
-        "<a class='whatsapp-button' href='" +
+        "<a class='whatsapp-button' aria-label='Chat on WhatsApp' href='" +
         whatsappUrl +
         "' target='_blank' rel='noopener noreferrer' data-cat-id='" +
         escapeHtml(cat.id) +
-        "'><i class='fa-brands fa-whatsapp' aria-hidden='true'></i> Chat on WhatsApp</a>" +
-        "<a class='email-button' href='mailto:" +
+        "'><i class='fa-brands fa-whatsapp' aria-hidden='true'></i><span class='contact-button-label'>Chat on WhatsApp</span></a>" +
+        "<a class='email-button' aria-label='Send an Email' href='mailto:" +
         escapeHtml(cat.ownerEmail || "") +
         "' data-cat-id='" +
         escapeHtml(cat.id) +
-        "'><i class='fa-regular fa-envelope' aria-hidden='true'></i> Send an Email</a>";
+        "'><i class='fa-regular fa-envelope' aria-hidden='true'></i><span class='contact-button-label'>Send an Email</span></a>";
     }
 
     catInfo.innerHTML =
       "<article class='cat-content'>" +
+      statusBadge +
       "<div class='cat-image'><div id='preview-container'>" +
       "<img id='main-preview-image' class='main-preview" +
       (video ? "" : " image-only") +
@@ -224,11 +226,34 @@ document.addEventListener("DOMContentLoaded", function () {
     });
   }
 
+  async function deleteCat(button) {
+    if (!isAdmin || button.disabled) return;
+    if (!window.confirm("Are you sure you want to delete this cat post?")) return;
+
+    button.disabled = true;
+    try {
+      var response = await fetch("delete-cat.jsp", {
+        method: "POST",
+        headers: { "X-Requested-With": "XMLHttpRequest" },
+        body: new URLSearchParams({ id: catId }),
+      });
+      var result = await response.json();
+      if (!response.ok || !result.success) {
+        throw new Error(result.message || "Could not delete the cat post.");
+      }
+      window.location.href = "dashboard.jsp#posts";
+    } catch (error) {
+      showMessage(error.message || "Could not delete the cat post.");
+      button.disabled = false;
+    }
+  }
+
   catInfo.addEventListener("click", function (event) {
     var favoriteButton = event.target.closest(".detail-favorite");
     var approvalButton = event.target.closest(
       ".approve-button, .reject-button",
     );
+    var deleteButton = event.target.closest(".delete-button");
     var contactLink = event.target.closest(".whatsapp-button, .email-button");
 
     if (favoriteButton) {
@@ -273,6 +298,8 @@ document.addEventListener("DOMContentLoaded", function () {
         .catch(function () {
           showMessage("Could not update post status.");
         });
+    } else if (deleteButton) {
+      return deleteCat(deleteButton);
     } else if (contactLink) {
       fetch("record-cat-view.jsp", {
         method: "POST",

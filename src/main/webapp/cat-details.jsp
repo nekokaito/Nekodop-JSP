@@ -37,7 +37,7 @@ if (userId == null) {
     <link rel="stylesheet" href="styles/preloader.css" />
     <link rel="stylesheet" href="styles/feature.css" />
     <link rel="stylesheet" href="styles/support.css" />
-    <link rel="stylesheet" href="styles/details.css" />
+    <link rel="stylesheet" href="styles/details.css?v=8" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=DynaPuff:wght@400..700&display=swap" rel="stylesheet" />
@@ -51,6 +51,8 @@ if (userId == null) {
         <img src="images/preloader.gif" alt="Loading..." />
     </div>
     
+    <div id="main-content" class="cat-details-page">
+      <div class="cat-details-layout">
      <!-- Navbar -->
         <nav class="navbar">
             <div class="logo-div">
@@ -97,7 +99,7 @@ if (userId == null) {
             </button>
         </nav>
     <div id="toast-container"></div>
-    <div class="cat-details">
+    <main class="cat-details">
         <div id="nav-home" class="nav-home">
           <a href="index.jsp#explore" class="return-btn">
             <i class="fas fa-arrow-left"></i>
@@ -111,6 +113,8 @@ if (userId == null) {
             <span class="loader loader-white"></span>
           </div>
         </div>
+    </main>
+      </div>
     </div>
     <!-- Footer Section -->
       <footer id="footer-content" class="footer">
@@ -145,6 +149,6 @@ if (userId == null) {
       const isAdmin = <%= isAdmin %>;
       const currentUserId = "<%= userId.replace("\\", "\\\\").replace("\"", "\\\"") %>";
    </script>
-    <script src="scripts/cat-details.js?v=2"></script>
+    <script src="scripts/cat-details.js?v=5"></script>
 </body>
 </html>

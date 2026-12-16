@@ -139,7 +139,7 @@ boolean isAdmin = "admin".equals(userRole);
 <div id="custom-video-modal" class="custom-video-modal">
     <div class="custom-modal-content">
         <video id="custom-video-player"
-       src="${pageContext.request.contextPath}/feature/feature.mp4"
+       src="https://res.cloudinary.com/dyvqe1hgj/video/upload/v1797432947/feature_is29yh.mp4"
        preload="auto"
        playsinline
        controls>
