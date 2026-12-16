@@ -33,7 +33,7 @@ if (!isAdmin) {
     />
     <title>Dashboard - Nekodop</title>
     <link rel="icon" href="images/NekoDopLogoAlt.png" type="image/x-icon" />
-    <link rel="stylesheet" href="styles/global.css?v=3" />
+    <link rel="stylesheet" href="styles/global.css?v=4" />
     <link rel="stylesheet" href="<%= request.getContextPath() %>/styles/dashboard.css">
     <link rel="stylesheet" href="styles/table.css" />
     <link rel="stylesheet" href="styles/toast.css" />

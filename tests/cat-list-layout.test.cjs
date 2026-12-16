@@ -9,31 +9,36 @@ const { pathToFileURL } = require('node:url');
 const webapp = resolve(__dirname, '../src/main/webapp');
 const index = readFileSync(join(webapp, 'index.jsp'), 'utf8');
 const dashboard = readFileSync(join(webapp, 'dashboard.jsp'), 'utf8');
-const explore = index.split('<!-- Explore Section -->')[1].split('<!-- Support Section -->')[0];
-const posts = dashboard.split('<!-- Posts Section -->')[1].split(/\n      <\/div>\s*<\/main>/)[0];
+const sections = {
+  explore: index.split('<!-- Explore Section -->')[1].split('<!-- Support Section -->')[0],
+  posts: dashboard.split('<!-- Posts Section -->')[1].split(/\n      <\/div>\s*<\/main>/)[0],
+  users: dashboard.split('<!-- Users Section -->')[1].split('<!-- Adopted Cats Section -->')[0],
+  'adopted-cats': dashboard.split('<!-- Adopted Cats Section -->')[1].split('<!-- Posts Section -->')[0],
+};
 const viewports = ['1920,1080', '500,800'];
-const cases = ['explore', 'posts'].flatMap((section) => viewports.map((viewport) => [section, viewport]));
+const cases = Object.keys(sections).flatMap((section) => viewports.map((viewport) => [section, viewport]));
 
 for (const [section, viewport] of cases) {
   test(`${section} layout at ${viewport}`, () => {
     const isPosts = section === 'posts';
+    const isTable = section === 'users' || section === 'adopted-cats';
     const directory = mkdtempSync(join(tmpdir(), 'nekodop-cat-list-'));
     const page = join(directory, `${section}.html`);
     try {
       writeFileSync(page, `<!doctype html>
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <base href="${pathToFileURL(webapp + '/').href}">
-        ${['global', 'dashboard', 'navbar', 'profile', 'feature', 'card', 'footer'].map(
+        ${['global', 'dashboard', 'navbar', 'profile', 'feature', 'card', 'footer', 'table'].map(
           (name) => `<link rel="stylesheet" href="styles/${name}.css">`
         ).join('')}
         <main id="main-content">
           <nav class="navbar" style="height: 100px">Nekodop</nav>
-          <div id="app" class="container">${isPosts ? posts : explore}</div>
+          <div id="app" class="container">${sections[section]}</div>
         </main>
         <footer>Footer<output id="result"></output></footer>
         <div hidden>
-          ${['currentTime', 'currentDate', 'user-list', 'total-users', 'approved-count', 'pending-count',
-            'rejected-count', 'adopted-count'].map((id) => `<span id="${id}"></span>`).join('')}
+          ${!isTable ? ['currentTime', 'currentDate', 'user-list', 'total-users', 'approved-count', 'pending-count',
+            'rejected-count', 'adopted-count'].map((id) => `<span id="${id}"></span>`).join('') : ''}
         </div>
         <script>
           const cat = { id: 1, name: 'Mochi', age: '2 years', breed: 'Deshi',
@@ -47,7 +52,7 @@ for (const [section, viewport] of cases) {
             },
           });
         </script>
-        <script src="scripts/${isPosts ? 'dashboard' : 'explore'}.js"></script>
+        ${isTable ? '' : `<script src="scripts/${isPosts ? 'dashboard' : 'explore'}.js"></script>`}
         <script>
           window.addEventListener('load', async () => {
             const box = (selector) => document.querySelector(selector).getBoundingClientRect();
@@ -55,12 +60,25 @@ for (const [section, viewport] of cases) {
             const result = document.querySelector('#result');
             try {
               window.scrollTo({ top: 0, behavior: 'instant' });
-              check(box('.cat-card-link').height > 0, 'The single cat should be visible');
+              const table = document.querySelector('#app tbody');
+              if (table) table.rows[0].cells[0].textContent = 'Sample record';
               const appBottom = box('#app').bottom;
               const appMargin = parseFloat(getComputedStyle(document.querySelector('#app')).marginBottom);
               check(Math.abs(box('footer').top - Math.max(window.innerHeight, appBottom + appMargin)) < 1,
                     'Footer should follow one screen or the end of the results, whichever is lower');
 
+              if (table) {
+                document.querySelector('footer').scrollIntoView({ behavior: 'instant' });
+                check(box('footer').bottom <= window.innerHeight, 'Footer should be reachable by scrolling');
+                for (let row = 0; row < 60; row++) {
+                  table.insertRow().insertCell().textContent = 'Sample record';
+                }
+                check(box('footer').top >= box('#app table').bottom, 'Footer should follow the full table');
+                result.textContent = 'PASS';
+                return;
+              }
+
+              check(box('.cat-card-link').height > 0, 'The single cat should be visible');
               const filter = document.querySelector('${isPosts ? '#filter' : '#age-filter'}');
               filter.value = '${isPosts ? 'pending' : 'kitten'}';
               filter.dispatchEvent(new Event('change'));

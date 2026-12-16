@@ -194,7 +194,7 @@ input::file-selector-button {
   box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.15);
 }
 
-#main-content:has(:is(#explore, #posts):target) {
+#main-content:has(:is(#explore, #posts, #users, #adopted-cats):target) {
   flex: none;
   min-height: 100vh;
   min-height: 100dvh;
