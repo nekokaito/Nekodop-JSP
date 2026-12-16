@@ -28,7 +28,7 @@ if (userId == null) {
     <link rel="icon" href="images/NekoDopLogoAlt.png" type="image/x-icon" />
     <link rel="stylesheet" href="styles/global.css" />
     <link rel="stylesheet" href="styles/toast.css" />
-    <link rel="stylesheet" href="styles/navbar.css" />
+    <link rel="stylesheet" href="styles/navbar.css?v=3" />
     <link rel="stylesheet" href="styles/profile.css" />
     <link rel="stylesheet" href="styles/hero.css" />
     <link rel="stylesheet" href="styles/footer.css" />
@@ -59,16 +59,12 @@ if (userId == null) {
                 <a href="index.jsp" class="logo">Nekodop</a>
             </div>
 
-            <ul class="nav-links">
+            <ul id="site-nav-links" class="nav-links">
                 <li><a href="index.jsp">Home</a></li>
                 <li><a href="index.jsp#explore">Explore</a></li>
                 <li><a href="index.jsp#support">Support</a></li>
                 <li><a href="index.jsp#contact">Contact</a></li>
-                <% if (userId == null) { %>
-                    <li class="login-phn">
-                        <a href="login.jsp"><button class="login-btn">Login</button></a>
-                    </li>
-                <% } %>
+                <%@ include file="/WEB-INF/mobile-account-links.jspf" %>
             </ul>
 
             <div class="user-nav">
@@ -92,7 +88,7 @@ if (userId == null) {
                     </div>
                 <% } %>
             </div>
-            <button class="hamburger">
+            <button type="button" class="hamburger" aria-label="Navigation menu" aria-controls="site-nav-links" aria-expanded="false">
                 <span></span>
                 <span></span>
                 <span></span>
@@ -141,7 +137,7 @@ if (userId == null) {
         </div>
       </footer>
     <script src="https://kit.fontawesome.com/ef66a13064.js" crossorigin="anonymous"></script>
-    <script src="scripts/reponsive.js"></script>
+    <script src="scripts/reponsive.js?v=2"></script>
     <script src="scripts/toast.js"></script>
     <script src="scripts/main.js"></script>
     <script src="scripts/user-nav.js"></script>

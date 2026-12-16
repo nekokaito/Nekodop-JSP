@@ -1,0 +1,17 @@
+<% if (userId == null) { %>
+    <li class="mobile-account-link"><a href="login.jsp">Login</a></li>
+<% } else {
+    String mobileProfilePicture = userProfilePicture == null || userProfilePicture.trim().isEmpty()
+            ? "images/profile.png" : userProfilePicture;
+    mobileProfilePicture = mobileProfilePicture.replace("&", "&amp;").replace("\"", "&quot;")
+            .replace("<", "&lt;").replace(">", "&gt;");
+%>
+    <li class="mobile-account-link mobile-account-photo">
+        <img src="<%= mobileProfilePicture %>" alt="" />
+    </li>
+    <li class="mobile-account-link"><a href="profile.jsp">Profile</a></li>
+    <% if (isAdmin && !"/dashboard.jsp".equals(request.getServletPath())) { %>
+        <li class="mobile-account-link"><a href="dashboard.jsp">Dashboard</a></li>
+    <% } %>
+    <li class="mobile-account-link"><a href="logout.jsp">Logout</a></li>
+<% } %>

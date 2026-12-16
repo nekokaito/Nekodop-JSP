@@ -41,6 +41,15 @@ for (const { viewport, mobile, hasVideo, longDescription = false, status = '0', 
               const check = (ok, message) => { if (!ok) throw new Error(message); };
 
               try {
+                if (${mobile}) {
+                  const menu = find('.nav-links');
+                  const hamburger = find('.hamburger');
+                  check(getComputedStyle(menu).visibility === 'hidden', 'Closed menu should hide its links');
+                  hamburger.click();
+                  check(getComputedStyle(menu).visibility === 'visible', 'Open menu should show its links');
+                  hamburger.click();
+                }
+
                 for (const [selector, label] of [
                   ['.whatsapp-button', 'Chat on WhatsApp'], ['.email-button', 'Send an Email']
                 ]) {

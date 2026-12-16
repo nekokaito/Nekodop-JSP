@@ -1,15 +1,25 @@
 const hamburger = document.querySelector(".hamburger");
-const navLinks = document.querySelector(".nav-links");
+const navLinks = document.getElementById(hamburger.getAttribute("aria-controls"));
+
+function setMenuOpen(isOpen) {
+  hamburger.classList.toggle("active", isOpen);
+  navLinks.classList.toggle("active", isOpen);
+  hamburger.setAttribute("aria-expanded", String(isOpen));
+}
 
 hamburger.addEventListener("click", () => {
-  hamburger.classList.toggle("active");
-  navLinks.classList.toggle("active");
+  setMenuOpen(!navLinks.classList.contains("active"));
 });
 
-// Close mobile menu when clicking a link
-document.querySelectorAll(".nav-links a").forEach((link) => {
+navLinks.querySelectorAll("a").forEach((link) => {
   link.addEventListener("click", () => {
-    hamburger.classList.remove("active");
-    navLinks.classList.remove("active");
+    setMenuOpen(false);
   });
+});
+
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && navLinks.classList.contains("active")) {
+    setMenuOpen(false);
+    hamburger.focus();
+  }
 });

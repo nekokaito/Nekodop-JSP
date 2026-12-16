@@ -25,7 +25,7 @@ boolean isAdmin = "admin".equals(userRole);
     <link rel="icon" href="images/NekoDopLogoAlt.png" type="image/x-icon" />
     <link rel="stylesheet" href="styles/global.css?v=4" />
     <link rel="stylesheet" href="styles/toast.css" />
-    <link rel="stylesheet" href="styles/navbar.css" />
+    <link rel="stylesheet" href="styles/navbar.css?v=3" />
     <link rel="stylesheet" href="styles/profile.css" />
     <link rel="stylesheet" href="styles/hero.css" />
     <link rel="stylesheet" href="styles/footer.css" />
@@ -57,16 +57,12 @@ boolean isAdmin = "admin".equals(userRole);
                 <a href="#" class="logo">Nekodop</a>
             </div>
 
-            <ul class="nav-links">
+            <ul id="site-nav-links" class="nav-links">
                 <li><a href="#home">Home</a></li>
                 <li><a href="#explore">Explore</a></li>
                 <li><a href="#support">Support</a></li>
                 <li><a href="#contact">Contact</a></li>
-                <% if (userId == null) { %>
-                    <li class="login-phn">
-                        <a href="login.jsp"><button class="login-btn">Login</button></a>
-                    </li>
-                <% } %>
+                <%@ include file="/WEB-INF/mobile-account-links.jspf" %>
             </ul>
 
             <div class="user-nav">
@@ -90,7 +86,7 @@ boolean isAdmin = "admin".equals(userRole);
                     </div>
                 <% } %>
             </div>
-            <button class="hamburger">
+            <button type="button" class="hamburger" aria-label="Navigation menu" aria-controls="site-nav-links" aria-expanded="false">
                 <span></span>
                 <span></span>
                 <span></span>
@@ -130,23 +126,14 @@ boolean isAdmin = "admin".equals(userRole);
                             </a>
                             <div id="custom-video-modal" class="custom-video-modal">
                                 <div class="custom-modal-content">
-                                    <video id="custom-video-player" controls>
-                                        <source src="${pageContext.request.contextPath}/feature/feature.mp4" preload="metadata" type="video/mp4" />
+                                    <video id="custom-video-player" preload="none" playsinline controls>
+                                        <source src="https://res.cloudinary.com/dyvqe1hgj/video/upload/c_limit,w_960,q_auto:good,vc_h264/v1797432947/feature_is29yh.mp4" type="video/mp4" />
+                                        
                                         Your browser does not support the video tag.
                                     </video>
                                 </div>
                             </div>
-<div id="custom-video-modal" class="custom-video-modal">
-    <div class="custom-modal-content">
-        <video id="custom-video-player"
-       src="https://res.cloudinary.com/dyvqe1hgj/video/upload/v1797432947/feature_is29yh.mp4"
-       preload="auto"
-       playsinline
-       controls>
-    Your browser does not support the video tag.
-</video>
-    </div>
-</div>                        </div>
+                        </div>
                     </div>
 
                     <div class="hero-images">
@@ -411,7 +398,7 @@ boolean isAdmin = "admin".equals(userRole);
     </div>
     
     <script src="https://kit.fontawesome.com/ef66a13064.js" crossorigin="anonymous"></script>
-    <script src="scripts/reponsive.js"></script>
+    <script src="scripts/reponsive.js?v=2"></script>
     <script src="scripts/toast.js"></script>
     <script src="scripts/main.js"></script>
     <script src="scripts/explore.js?v=3"></script>

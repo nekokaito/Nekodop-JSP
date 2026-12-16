@@ -142,13 +142,13 @@ try (Connection conn = DBConnection.getConnection();
     <title>Profile - Nekodop</title>
     <link rel="icon" href="images/NekoDopLogoAlt.png" type="image/x-icon" />
     <link rel="stylesheet" href="styles/global.css" />
-    <link rel="stylesheet" href="styles/navbar.css" />
+    <link rel="stylesheet" href="styles/navbar.css?v=3" />
     <link rel="stylesheet" href="styles/hero.css" />
     <link rel="stylesheet" href="styles/toast.css" />
     <link rel="stylesheet" href="styles/footer.css" />
     <link rel="stylesheet" href="styles/form.css" />
     <link rel="stylesheet" href="styles/card.css" />
-    <link rel="stylesheet" href="styles/profile.css" />
+    <link rel="stylesheet" href="styles/profile.css?v=3" />
     <link rel="stylesheet" href="styles/preloader.css">
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -174,16 +174,12 @@ try (Connection conn = DBConnection.getConnection();
                 <a href="index.jsp" class="logo">Nekodop</a>
             </div>
 
-            <ul class="nav-links">
+            <ul id="site-nav-links" class="nav-links">
                 <li><a href="index.jsp">Home</a></li>
                 <li><a href="index.jsp#explore">Explore</a></li>
                 <li><a href="index.jsp#support">Support</a></li>
                 <li><a href="index.jsp#contact">Contact</a></li>
-                <% if (userId == null) { %>
-                    <li class="login-phn">
-                        <a href="login.jsp"><button class="login-btn">Login</button></a>
-                    </li>
-                <% } %>
+                <%@ include file="/WEB-INF/mobile-account-links.jspf" %>
             </ul>
 
             <div class="user-nav">
@@ -207,7 +203,7 @@ try (Connection conn = DBConnection.getConnection();
                     </div>
                 <% } %>
             </div>
-            <button class="hamburger">
+            <button type="button" class="hamburger" aria-label="Navigation menu" aria-controls="site-nav-links" aria-expanded="false">
                 <span></span>
                 <span></span>
                 <span></span>
@@ -591,6 +587,7 @@ try (Connection conn = DBConnection.getConnection();
             <a href="https://facebook.com" target="blank" class="social-icon"><i class="fab fa-facebook-f"></i></a>
         </div>
     </footer>
+    <script src="scripts/reponsive.js?v=2"></script>
     <script src="scripts/main.js"></script>
     <script src="scripts/toast.js"></script>
     <script src="https://kit.fontawesome.com/ef66a13064.js" crossorigin="anonymous"></script>

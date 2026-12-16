@@ -37,7 +37,7 @@ if (!isAdmin) {
     <link rel="stylesheet" href="<%= request.getContextPath() %>/styles/dashboard.css">
     <link rel="stylesheet" href="styles/table.css" />
     <link rel="stylesheet" href="styles/toast.css" />
-    <link rel="stylesheet" href="styles/navbar.css" />
+    <link rel="stylesheet" href="styles/navbar.css?v=3" />
     <link rel="stylesheet" href="styles/footer.css" />
     <link rel="stylesheet" href="styles/form.css" />
     <link rel="stylesheet" href="styles/card.css" />
@@ -64,7 +64,7 @@ if (!isAdmin) {
           <a href="index.jsp" class="logo">Nekodop</a>
         </div>
 
-        <ul class="nav-links">
+        <ul id="site-nav-links" class="nav-links">
           <li><a href="#dashboard">Dashboard</a></li>
           <li>
             <a href="#users">Users</a>
@@ -72,12 +72,8 @@ if (!isAdmin) {
           <li><a href="#adopted-cats">Adopted</a></li>
           <li><a href="#posts">Posts</a></li>
 
-           <% if (userId == null) { %>
-                    <li class="login-phn">
-                        <a href="login.jsp"><button class="login-btn">Login</button></a>
-                    </li>
-                <% } %>
-            </ul>
+          <%@ include file="/WEB-INF/mobile-account-links.jspf" %>
+        </ul>
 
             <div class="user-nav">
                 <% if (userId == null) { %>
@@ -100,7 +96,7 @@ if (!isAdmin) {
                     </div>
                 <% } %>
             </div>
-        <button class="hamburger">
+        <button type="button" class="hamburger" aria-label="Navigation menu" aria-controls="site-nav-links" aria-expanded="false">
           <span></span>
           <span></span>
           <span></span>
@@ -301,7 +297,7 @@ if (!isAdmin) {
     src="https://kit.fontawesome.com/ef66a13064.js"
     crossorigin="anonymous"
   ></script>
-  <script src="scripts/reponsive.js"></script>
+  <script src="scripts/reponsive.js?v=2"></script>
   <script  src="scripts/main.js"></script>
   <script src="scripts/toast.js"></script>
   <script src="scripts/dashboard.js?v=2"></script>
