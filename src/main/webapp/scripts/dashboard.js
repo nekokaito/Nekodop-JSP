@@ -245,7 +245,6 @@ document.addEventListener('DOMContentLoaded', function () {
     container.innerHTML = "";
 
     if (postsLoadError) {
-      container.style.height = "auto";
       var errorMessage = document.createElement("p");
       errorMessage.className = "posts-error";
       errorMessage.textContent = "Could not load posts: " + postsLoadError;
@@ -254,7 +253,6 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     if (!catList || catList.length === 0) {
-      container.style.height = "100vh";
       container.innerHTML =
         "<div class='no-cats'>" +
         "<img src='images/No_Cats.png' alt='No Cats Found' />" +
@@ -262,8 +260,6 @@ document.addEventListener('DOMContentLoaded', function () {
         "</div>";
       return;
     }
-
-    container.style.height = "auto";
 
     catList.forEach(function (cat) {
       // optimize cloudinary url

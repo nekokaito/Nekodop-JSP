@@ -23,7 +23,7 @@ boolean isAdmin = "admin".equals(userRole);
     <meta name="keywords" content="Nekodop, cat adoption, adopt cats, pet rescue, cat shelter" />
     <meta name="author" content="Nekodop Team" />
     <link rel="icon" href="images/NekoDopLogoAlt.png" type="image/x-icon" />
-    <link rel="stylesheet" href="styles/global.css?v=2" />
+    <link rel="stylesheet" href="styles/global.css?v=3" />
     <link rel="stylesheet" href="styles/toast.css" />
     <link rel="stylesheet" href="styles/navbar.css" />
     <link rel="stylesheet" href="styles/profile.css" />

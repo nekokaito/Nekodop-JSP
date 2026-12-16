@@ -33,7 +33,7 @@ if (!isAdmin) {
     />
     <title>Dashboard - Nekodop</title>
     <link rel="icon" href="images/NekoDopLogoAlt.png" type="image/x-icon" />
-    <link rel="stylesheet" href="styles/global.css" />
+    <link rel="stylesheet" href="styles/global.css?v=3" />
     <link rel="stylesheet" href="<%= request.getContextPath() %>/styles/dashboard.css">
     <link rel="stylesheet" href="styles/table.css" />
     <link rel="stylesheet" href="styles/toast.css" />
@@ -304,7 +304,7 @@ if (!isAdmin) {
   <script src="scripts/reponsive.js"></script>
   <script  src="scripts/main.js"></script>
   <script src="scripts/toast.js"></script>
-  <script src="scripts/dashboard.js"></script>
+  <script src="scripts/dashboard.js?v=2"></script>
   <script src="scripts/user-nav.js"></script>
   
 </html>
