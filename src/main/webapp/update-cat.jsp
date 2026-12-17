@@ -48,7 +48,8 @@ try (Connection conn = DBConnection.getConnection()) {
     try {
         try (PreparedStatement ps = conn.prepareStatement(
             "UPDATE cats SET cat_name=?, cat_image=?, cat_video=?, cat_age=?, cat_gender=?, cat_breed=?, " +
-            "cat_description=?, owner_address=?, additional_information=? WHERE id=? AND cat_owner_id=?")) {
+            "cat_description=?, owner_address=?, additional_information=?, " +
+            "is_approved=CASE WHEN is_approved=1 THEN 0 ELSE is_approved END WHERE id=? AND cat_owner_id=?")) {
             ps.setString(1, catName);
             ps.setString(2, request.getParameter("catImageUrl"));
             ps.setString(3, request.getParameter("catVideoUrl"));
