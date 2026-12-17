@@ -146,7 +146,7 @@ try (Connection conn = DBConnection.getConnection();
     <link rel="stylesheet" href="styles/hero.css" />
     <link rel="stylesheet" href="styles/toast.css" />
     <link rel="stylesheet" href="styles/footer.css" />
-    <link rel="stylesheet" href="styles/form.css" />
+    <link rel="stylesheet" href="styles/form.css?v=otp" />
     <link rel="stylesheet" href="styles/card.css" />
     <link rel="stylesheet" href="styles/profile.css?v=3" />
     <link rel="stylesheet" href="styles/preloader.css">
@@ -260,7 +260,14 @@ try (Connection conn = DBConnection.getConnection();
                                     </div>
                                     <div class="form-group">
                                         <label for="edit-phone-number">Phone Number</label>
-                                        <input type="tel" id="edit-phone-number" value="<%= userPhone != null ? userPhone : "" %>" autocomplete="tel" inputmode="numeric" pattern="01[0-9]{9}" maxlength="11" minlength="11" placeholder="Your WhatsApp Number. Ex: 016XXXXXXXX" title="Enter 11 digits starting with 01" required>
+                                        <div class="phone-otp-row" data-phone-otp>
+                                            <input type="tel" id="edit-phone-number" value="<%= userPhone != null ? userPhone : "" %>" autocomplete="tel" inputmode="tel" pattern="(?:01|\+?8801)[0-9]{9}" maxlength="14" placeholder="Your WhatsApp Number. Ex: 016XXXXXXXX" required>
+                                            <button type="button" data-send-otp>Send OTP</button>
+                                        </div>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="edit-phone-otp">SMS Verification Code (required if changing your number)</label>
+                                        <input type="text" id="edit-phone-otp" autocomplete="one-time-code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6">
                                     </div>
                                     <div class="form-group">
                                         <label for="edit-profile-picture">Profile Picture</label>
@@ -591,7 +598,8 @@ try (Connection conn = DBConnection.getConnection();
     <script src="scripts/main.js"></script>
     <script src="scripts/toast.js"></script>
     <script src="https://kit.fontawesome.com/ef66a13064.js" crossorigin="anonymous"></script>
-    <script src="scripts/profile.js?v=2"></script>
+    <script src="scripts/profile.js?v=3"></script>
+    <script src="scripts/phone-otp.js" defer></script>
     <script src="scripts/user-nav.js"></script>
 </body>
 </html>

@@ -1,0 +1,30 @@
+<%@ page import="javax.servlet.http.HttpSession, java.util.Objects" %>
+<%!
+    private String normalizePhone(String number) {
+        if (number == null) return null;
+        String phone = number.trim();
+        if (phone.matches("01[0-9]{9}")) return "88" + phone;
+        return phone.matches("\\+?8801[0-9]{9}") ? phone.replace("+", "") : null;
+    }
+
+    private String verifyPhoneOtp(HttpSession session, String userId, String phone, String code) {
+        synchronized (session) {
+            Long expiresAt = (Long) session.getAttribute("otp.expiresAt");
+            if (expiresAt == null || !Objects.equals(userId, session.getAttribute("otp.userId"))) {
+                return "Request a verification code for this phone number first.";
+            }
+            if (System.currentTimeMillis() >= expiresAt) return "Verification code expired. Request a new code.";
+            if (!phone.equals(session.getAttribute("otp.phone"))) return "The phone number changed. Request a new code.";
+
+            int attempts = (Integer) session.getAttribute("otp.attempts");
+            if (attempts >= 5) return "Too many attempts. Request a new code.";
+            session.setAttribute("otp.attempts", attempts + 1);
+            if (!Objects.equals(code, session.getAttribute("otp.code"))) {
+                return attempts == 4 ? "Too many attempts. Request a new code."
+                    : "Enter the six-digit verification code you received.";
+            }
+            session.removeAttribute("otp.expiresAt");
+            return null;
+        }
+    }
+%>

@@ -1,7 +1,14 @@
-<%@ page import="java.sql.*, utils.DBConnection" %>
+<%@ include file="WEB-INF/phone-otp.jspf" %>
+<%@ page import="java.sql.*, utils.DBConnection, org.json.JSONObject" %>
 <%@ page import="javax.servlet.http.*,javax.servlet.*" %>
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
 <%@ page import="java.io.InputStream" %>
+<%!
+    private String formValue(String value) {
+        return value == null ? "" : value.replace("&", "&amp;").replace("\"", "&quot;")
+            .replace("<", "&lt;").replace(">", "&gt;");
+    }
+%>
 
 <%
     // === redirect if already logged in ===
@@ -12,16 +19,18 @@
 
     boolean registrationSuccess = false;
     String message = null;
+    boolean submitted = "POST".equalsIgnoreCase(request.getMethod());
+    String name = submitted ? request.getParameter("name") : null;
+    String email = submitted ? request.getParameter("email") : null;
+    String phoneNumber = submitted ? request.getParameter("phone_number") : null;
+    String termsAccepted = submitted ? request.getParameter("termsAccepted") : null;
+    String profilePhotoUrl = submitted ? request.getParameter("profilePhotoUrl") : null;
 
-    if ("POST".equalsIgnoreCase(request.getMethod())) {
+    if (submitted) {
         String userId = java.util.UUID.randomUUID().toString();
-        String name = request.getParameter("name");
-        String email = request.getParameter("email");
-        String phoneNumber = request.getParameter("phone_number");
+        String normalizedPhone = normalizePhone(phoneNumber);
         String password = request.getParameter("password");
         String rePassword = request.getParameter("re-password");
-        String termsAccepted = request.getParameter("termsAccepted");
-        String profilePhotoUrl = request.getParameter("profilePhotoUrl");  
 
         // ==== backend password validation ====
         String passwordError = null;
@@ -42,15 +51,16 @@
             message = "All fields are required!";
         } else if (!"on".equals(termsAccepted)) {
             message = "You must accept the Terms & Privacy Policy to create an account.";
-        } else if (!phoneNumber.matches("01[0-9]{9}")) {
-            message = "Phone number must be exactly 11 digits and start with 01.";
+        } else if (normalizedPhone == null) {
+            message = "Enter a valid Bangladeshi mobile number.";
         } else if (!password.equals(rePassword)) {
             message = "Passwords do not match!";
         } else if (passwordError != null) {
             message = passwordError;
         } else if (profilePhotoUrl == null || profilePhotoUrl.trim().isEmpty()) {
             message = "Profile photo is required!";
-        } else {
+        } else if ((message = verifyPhoneOtp(session, null, normalizedPhone, request.getParameter("phone_otp"))) == null) {
+            phoneNumber = normalizedPhone.substring(2);
             Connection conn = null;
             PreparedStatement ps = null;
             ResultSet rs = null;
@@ -108,9 +118,9 @@
                         message = "Registration failed, please try again.";
                     }
                 }
-            } catch (Exception e) {
-                message = "Error: " + e.getMessage();
-                e.printStackTrace();
+            } catch (SQLException e) {
+                message = "Unable to register. Please try again.";
+                application.log("Registration failed with SQL error " + e.getErrorCode());
             } finally {
                 if (rs != null) try { rs.close(); } catch(Exception ignored) {}
                 if (ps != null) try { ps.close(); } catch(Exception ignored) {}
@@ -131,7 +141,7 @@
     <link rel="stylesheet" href="styles/navbar.css" />
     <link rel="stylesheet" href="styles/hero.css" />
     <link rel="stylesheet" href="styles/footer.css" />
-    <link rel="stylesheet" href="styles/form.css" />
+    <link rel="stylesheet" href="styles/form.css?v=otp" />
     <link rel="stylesheet" href="styles/card.css" />
     <link rel="stylesheet" href="styles/toast.css" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -157,20 +167,27 @@
         <form id="signup-form" method="post" action="signup.jsp">
           <div class="form-group">
             <label for="name">Name</label>
-            <input type="text" id="name" name="name" required/>
+            <input type="text" id="name" name="name" value="<%= formValue(name) %>" required/>
           </div>
           <div class="form-group">
             <label for="email">Email Address</label>
-            <input type="email" id="email" name="email" required/>
+            <input type="email" id="email" name="email" value="<%= formValue(email) %>" required/>
           </div>
           <div class="form-group">
             <label for="phone-number">Phone Number</label>
-            <input type="tel" id="phone-number" name="phone_number" autocomplete="tel" inputmode="numeric" pattern="01[0-9]{9}" maxlength="11" minlength="11" placeholder="Your WhatsApp Number. Ex: 016XXXXXXXX" title="Enter 11 digits starting with 01" required />
+            <div class="phone-otp-row" data-phone-otp>
+              <input type="tel" id="phone-number" name="phone_number" value="<%= formValue(phoneNumber) %>" autocomplete="tel" inputmode="tel" pattern="(?:01|\+?8801)[0-9]{9}" maxlength="14" placeholder="Your WhatsApp Number. Ex: 016XXXXXXXX" required />
+              <button type="button" data-send-otp>Send OTP</button>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="phone-otp">SMS Verification Code</label>
+            <input type="text" id="phone-otp" name="phone_otp" autocomplete="one-time-code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required />
           </div>
           <div class="form-group">
             <label for="profile-photo">Upload Profile Photo</label>
             <input type="file" id="profile-photo" accept="image/*" />
-            <input type="hidden" name="profilePhotoUrl" id="profile-photo-url" />
+            <input type="hidden" name="profilePhotoUrl" id="profile-photo-url" value="<%= formValue(profilePhotoUrl) %>" />
           </div>
           <div class="form-group">
             <label for="password">Password</label>
@@ -181,7 +198,7 @@
             <input type="password" id="re-password" name="re-password" autocomplete="new-password" required />
           </div>
           <div class="terms-consent">
-            <input type="checkbox" id="terms-accepted" name="termsAccepted" required />
+            <input type="checkbox" id="terms-accepted" name="termsAccepted" <%= "on".equals(termsAccepted) ? "checked" : "" %> required />
             <label for="terms-accepted">I agree to the <button type="button" class="terms-link" id="open-terms" aria-haspopup="dialog" aria-controls="terms-modal">Terms &amp; Privacy Policy</button>.</label>
           </div>
           <button type="submit" id="submit-btn" disabled>Submit</button>
@@ -309,13 +326,13 @@
       </section>
     </div>
     <script src="scripts/toast.js"></script>
+    <script src="scripts/phone-otp.js" defer></script>
     <script>
-      let uploadSuccess = false;
       let isUploading = false;
       const fileInput = document.getElementById("profile-photo");
       const hiddenInput = document.getElementById("profile-photo-url");
+      let uploadSuccess = Boolean(hiddenInput.value);
       const submitBtn = document.getElementById("submit-btn");
-      const phoneInput = document.getElementById("phone-number");
       const termsCheckbox = document.getElementById("terms-accepted");
       const termsModal = document.getElementById("terms-modal");
       const openTermsButton = document.getElementById("open-terms");
@@ -349,10 +366,6 @@
           if (event.key === "Escape" && termsModal.getAttribute("aria-hidden") === "false") {
               setTermsModalOpen(false);
           }
-      });
-
-      phoneInput.addEventListener("input", function() {
-          this.value = this.value.replace(/\\D/g, "").slice(0, 11);
       });
 
       fileInput.addEventListener("change", async function() {
@@ -398,17 +411,10 @@
           const password = document.getElementById("password").value.trim();
           const rePassword = document.getElementById("re-password").value.trim();
           const photoUrl = hiddenInput.value.trim();
-          const phoneNumber = phoneInput.value;
 
           if (!termsCheckbox.checked) {
               e.preventDefault();
               showToast("Please accept the Terms & Privacy Policy to continue.", "error");
-              return;
-          }
-
-          if (!/^01[0-9]{9}$/.test(phoneNumber)) {
-              e.preventDefault();
-              showToast("Phone number must be exactly 11 digits and start with 01.", "error");
               return;
           }
 
@@ -449,7 +455,7 @@
 
       <% if (message != null) { %>
         window.onload = function() {
-          showToast("<%= message %>", "<%= registrationSuccess ? "success" : "error" %>");
+          showToast(<%= JSONObject.quote(message).replace("<", "\\u003c") %>, "<%= registrationSuccess ? "success" : "error" %>");
           <% if (registrationSuccess) { %>
             setTimeout(function() {
               window.location.href = "index.jsp";

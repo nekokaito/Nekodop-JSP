@@ -54,13 +54,6 @@ document.addEventListener('DOMContentLoaded', function () {
         return el ? el.value.trim() : '';
     }
 
-    const profilePhoneInput = getEl('edit-phone-number');
-    if (profilePhoneInput) {
-        profilePhoneInput.addEventListener('input', function () {
-            this.value = this.value.replace(/\\D/g, '').slice(0, 11);
-        });
-    }
-
     function setValue(id, value) {
         const el = getEl(id);
         if (el) el.value = (value === null || value === undefined) ? '' : value;
@@ -264,11 +257,6 @@ document.addEventListener('DOMContentLoaded', function () {
 
             let profilePictureUrl = profilePicPreview ? profilePicPreview.src : '';
 
-            if (!/^01[0-9]{9}$/.test(phoneNumber)) {
-                showToast('Phone number must be exactly 11 digits and start with 01.', 'error');
-                return;
-            }
-
             const sizeError = getFileSizeError(file, 'image');
             if (sizeError) {
                 showToast(sizeError, 'error');
@@ -287,6 +275,7 @@ document.addEventListener('DOMContentLoaded', function () {
                         name: name,
                         email: email,
                         phoneNumber: phoneNumber,
+                        phoneOtp: getValue('edit-phone-otp'),
                         profilePicture: profilePictureUrl
                     })
                 });

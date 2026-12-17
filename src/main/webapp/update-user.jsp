@@ -1,73 +1,87 @@
-<%@ page import="org.json.JSONObject" %>
-<%@ page import="java.io.BufferedReader" %>
-<%@ page import="java.io.InputStreamReader" %>
-<%@ page import="java.sql.*, utils.DBConnection" %>
-<%
-    request.setCharacterEncoding("UTF-8");
-
-    // Read JSON body
-    StringBuilder sb = new StringBuilder();
-    try (BufferedReader reader = new BufferedReader(new InputStreamReader(request.getInputStream(), "UTF-8"))) {
-        String line;
-        while ((line = reader.readLine()) != null) {
-            sb.append(line);
-        }
-    }
-
-    JSONObject json = new JSONObject(sb.toString());
-
-    String name = json.getString("name");
-    String email = json.getString("email");
-    String phoneNumber = json.optString("phoneNumber", "").trim();
-    String profilePicture = json.getString("profilePicture");
-
+<%@ include file="WEB-INF/phone-otp.jspf" %>
+<%@ page contentType="application/json;charset=UTF-8" import="org.json.JSONObject, org.json.JSONException, java.sql.*, utils.DBConnection, java.io.BufferedReader, java.util.Objects" %><%
     String userId = (String) session.getAttribute("userId");
-
-    Connection conn = null;
-    PreparedStatement ps = null;
     JSONObject res = new JSONObject();
-    ResultSet rs = null;
-    if (!phoneNumber.matches("01[0-9]{9}")) {
-        res.put("success", false);
-        res.put("error", "Phone number must be exactly 11 digits and start with 01.");
-        response.setContentType("application/json");
-        response.getWriter().write(res.toString());
-        return;
-    }
-    try {
-        conn = DBConnection.getConnection();
-        ps = conn.prepareStatement("UPDATE users SET name=?, email=?, phone_number=?, profile_picture=? WHERE id=?");
-        ps.setString(1, name);
-        ps.setString(2, email);
-        ps.setString(3, phoneNumber);
-        ps.setString(4, profilePicture);
-        ps.setString(5, userId);
-
-        int rows = ps.executeUpdate();
-        if (rows > 0) {
-            ps = conn.prepareStatement("SELECT name, email, phone_number, profile_picture FROM users WHERE id=?");
-            ps.setString(1, userId);
-            rs = ps.executeQuery();
-            if (rs.next()) {
-                session.setAttribute("userName", rs.getString("name"));
-                session.setAttribute("userEmail", rs.getString("email"));
-                session.setAttribute("userPhone", rs.getString("phone_number"));
-                session.setAttribute("userProfilePicture", rs.getString("profile_picture"));
+    res.put("success", false);
+    if (!"POST".equals(request.getMethod())) {
+        response.setStatus(405);
+        response.setHeader("Allow", "POST");
+        res.put("error", "Use POST to update your profile.");
+    } else if (userId == null) {
+        response.setStatus(401);
+        res.put("error", "Log in to update your profile.");
+    } else {
+        request.setCharacterEncoding("UTF-8");
+        try {
+            StringBuilder body = new StringBuilder();
+            try (BufferedReader reader = request.getReader()) {
+                String line;
+                while ((line = reader.readLine()) != null) body.append(line);
             }
 
-            res.put("success", true);
-        } else {
-            res.put("success", false);
-            res.put("error", "No user updated.");
-        }
-    } catch (Exception e) {
-        res.put("success", false);
-        res.put("error", e.getMessage());
-    } finally {
-        if (ps != null) ps.close();
-        if (conn != null) conn.close();
-    }
+            JSONObject json = new JSONObject(body.toString());
+            String name = json.getString("name");
+            String email = json.getString("email");
+            String profilePicture = json.getString("profilePicture");
+            String phone = normalizePhone(json.optString("phoneNumber", ""));
+            if (phone == null) {
+                res.put("error", "Enter a valid Bangladeshi mobile number.");
+            } else {
+                try (Connection conn = DBConnection.getConnection()) {
+                    conn.setAutoCommit(false);
+                    try {
+                        String storedPhone;
+                        // Lock the row so another session cannot change the phone between this check and the update.
+                        try (PreparedStatement select = conn.prepareStatement("SELECT phone_number FROM users WHERE id=? FOR UPDATE")) {
+                            select.setString(1, userId);
+                            try (ResultSet rs = select.executeQuery()) {
+                                if (!rs.next()) {
+                                    conn.rollback();
+                                    res.put("error", "No user updated.");
+                                    out.print(res.toString());
+                                    return;
+                                }
+                                storedPhone = rs.getString("phone_number");
+                            }
+                        }
 
-    response.setContentType("application/json");
-    response.getWriter().write(res.toString());
+                        boolean phoneChanged = !Objects.equals(phone, normalizePhone(storedPhone));
+                        String error = phoneChanged ? verifyPhoneOtp(session, userId, phone,
+                            json.optString("phoneOtp", "")) : null;
+                        if (error != null) {
+                            conn.rollback();
+                            res.put("error", error);
+                        } else {
+                            String phoneToSave = phoneChanged ? phone.substring(2) : storedPhone;
+                            try (PreparedStatement update = conn.prepareStatement(
+                                "UPDATE users SET name=?, email=?, phone_number=?, profile_picture=? WHERE id=?")) {
+                                update.setString(1, name);
+                                update.setString(2, email);
+                                update.setString(3, phoneToSave);
+                                update.setString(4, profilePicture);
+                                update.setString(5, userId);
+                                update.executeUpdate();
+                            }
+                            conn.commit();
+                            session.setAttribute("userName", name);
+                            session.setAttribute("userEmail", email);
+                            session.setAttribute("userPhone", phoneToSave);
+                            session.setAttribute("userProfilePicture", profilePicture);
+                            res.put("success", true);
+                        }
+                    } catch (SQLException | RuntimeException e) {
+                        conn.rollback();
+                        throw e;
+                    }
+                }
+            }
+        } catch (JSONException e) {
+            response.setStatus(400);
+            res.put("error", "Invalid profile details.");
+        } catch (SQLException e) {
+            application.log("Profile update failed with SQL error " + e.getErrorCode());
+            res.put("error", "Unable to update your profile. Please try again.");
+        }
+    }
+    out.print(res.toString());
 %>
